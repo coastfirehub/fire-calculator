@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIRE Calculator — Coast, Barista, Fat & Lean FIRE | Open Source</title>
+  <meta name="description" content="Free, open source FIRE calculator. Calculate your Coast FIRE, Barista FIRE, Fat FIRE, and Lean FIRE numbers instantly. No signup, no tracking.">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1E3A5F;
+      --blue: #2563EB;
+      --green: #10B981;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .header h1 {
+      font-size: 1.75rem;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .header h1 span { color: var(--blue); }
+    .header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .tab-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 700px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Card */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 16px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .form-group .hint {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .form-group input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--bg);
+      transition: border-color 0.2s;
+    }
+    .form-group input[type="number"]:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 1; }
+
+    /* Advanced toggle */
+    .advanced-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 20px 0 12px;
+      padding: 10px 0;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--blue);
+      border: none;
+      background: none;
+      width: 100%;
+    }
+    .advanced-toggle .arrow {
+      transition: transform 0.2s;
+      font-size: 0.7rem;
+    }
+    .advanced-toggle.open .arrow { transform: rotate(90deg); }
+    .advanced-section {
+      display: none;
+      padding-top: 4px;
+    }
+    .advanced-section.open { display: block; }
+
+    /* Range slider */
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--blue);
+    }
+    .range-row .range-val {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+      min-width: 50px;
+      text-align: right;
+    }
+
+    /* Results */
+    .result-item {
+      margin-bottom: 20px;
+    }
+    .result-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+    .result-value.green { color: var(--green); }
+    .result-value.blue { color: var(--blue); }
+
+    /* Progress bar */
+    .progress-container {
+      margin: 16px 0;
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    .progress-header .label { color: var(--text-muted); }
+    .progress-header .pct { font-weight: 700; color: var(--navy); }
+    .progress-bar {
+      height: 12px;
+      background: var(--bg);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 6px;
+      transition: width 0.4s ease;
+    }
+    .progress-fill.green { background: linear-gradient(90deg, #10B981, #34D399); }
+    .progress-fill.blue { background: linear-gradient(90deg, #2563EB, #60A5FA); }
+    .progress-fill.amber { background: linear-gradient(90deg, #F59E0B, #FBBF24); }
+
+    /* Status badge */
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+    .status-badge.fire { background: #D1FAE5; color: #065F46; }
+    .status-badge.coasted { background: #D1FAE5; color: #065F46; }
+    .status-badge.on-track { background: #DBEAFE; color: #1E40AF; }
+    .status-badge.not-started { background: #F1F5F9; color: #64748B; }
+    .status-badge.barista { background: #D1FAE5; color: #065F46; }
+    .status-badge.lean { background: #D1FAE5; color: #065F46; }
+
+    /* Fat FIRE levels */
+    .fire-levels {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .fire-level {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 0.85rem;
+    }
+    .fire-level.reached {
+      background: #D1FAE5;
+      font-weight: 600;
+    }
+    .fire-level .level-name { font-weight: 600; }
+    .fire-level .level-amount { color: var(--text-muted); }
+
+    /* Type description */
+    .type-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 24px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .footer a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer a:hover { text-decoration: underline; }
+    .footer .brand {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1><span>FIRE</span> Calculator</h1>
+      <p>Free &amp; open source. Calculate your path to financial independence.</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-type="coast">Coast FIRE</button>
+      <button class="tab-btn" data-type="barista">Barista FIRE</button>
+      <button class="tab-btn" data-type="fat">Fat FIRE</button>
+      <button class="tab-btn" data-type="lean">Lean FIRE</button>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+      <!-- Input Panel -->
+      <div class="card">
+        <div class="card-title" id="inputTitle">Coast FIRE Inputs</div>
+
+        <div id="typeDesc" class="type-desc">
+          Coast FIRE is the point where your investments will grow to your full FIRE target through compound interest alone — no further contributions needed.
+        </div>
+
+        <!-- Common inputs -->
+        <div class="form-group">
+          <label>Current Age</label>
+          <input type="number" id="currentAge" value="35" min="18" max="100">
+        </div>
+        <div class="form-group">
+          <label>Retirement Age</label>
+          <input type="number" id="retirementAge" value="65" min="19" max="100">
+        </div>
+        <div class="form-group">
+          <label>Annual Spending <span class="hint">($)</span></label>
+          <input type="number" id="annualSpending" value="50000" min="0" step="1000">
+        </div>
+        <div class="form-group">
+          <label>Current Savings <span class="hint">($)</span></label>
+          <input type="number" id="currentAssets" value="0" min="0" step="1000">
+        </div>
+
+        <!-- Coast/Lean: monthly contribution -->
+        <div class="form-group" id="monthlyGroup">
+          <label>Monthly Contribution <span class="hint">($)</span></label>
+          <input type="number" id="monthlyContribution" value="1000" min="0" step="100">
+        </div>
+
+        <!-- Barista: part-time income -->
+        <div class="form-group" id="partTimeGroup" style="display:none">
+          <label>Part-time Income <span class="hint">($/year)</span></label>
+          <input type="number" id="partTimeIncome" value="25000" min="0" step="1000">
+        </div>
+
+        <!-- Fat: lifestyle multiplier -->
+        <div class="form-group" id="lifestyleGroup" style="display:none">
+          <label>Lifestyle Multiplier</label>
+          <div class="range-row">
+            <input type="range" id="lifestyleMultiplier" min="0.5" max="2" step="0.25" value="1.5">
+            <span class="range-val" id="lifestyleVal">1.5x</span>
+          </div>
+        </div>
+
+        <!-- Advanced -->
+        <button class="advanced-toggle" id="advancedToggle">
+          <span class="arrow">&#9654;</span> Advanced Settings
+        </button>
+        <div class="advanced-section" id="advancedSection">
+          <div class="form-group">
+            <label>Expected Return <span class="hint">(%)</span></label>
+            <input type="number" id="investmentReturn" value="10" min="0" max="30" step="0.5">
+          </div>
+          <div class="form-group">
+            <label>Inflation Rate <span class="hint">(%)</span></label>
+            <input type="number" id="inflationRate" value="3" min="0" max="15" step="0.5">
+          </div>
+          <div class="form-group">
+            <label>Safe Withdrawal Rate <span class="hint">(%)</span></label>
+            <input type="number" id="safeWithdrawalRate" value="4" min="1" max="10" step="0.5">
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="card">
+        <div class="card-title">Results</div>
+        <div id="resultsContainer">
+          <!-- Dynamically rendered -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <div class="brand">CoastFIRE Hub</div>
+      <p>
+        <a href="https://coastfirehub.com" target="_blank" rel="noopener">coastfirehub.com</a>
+        &nbsp;&middot;&nbsp;
+        <a href="https://github.com/coastfirehub/fire-calculator" target="_blank" rel="noopener">View on GitHub</a>
+      </p>
+      <p style="margin-top:8px; font-size:0.8rem;">
+        Based on the Trinity Study (4% rule) and S&amp;P 500 historical data.
+        <br>For educational purposes only. Not financial advice.
+      </p>
+    </div>
+  </div>
+
+  <script>
+  // ============================================================
+  // FIRE Calculator — Pure JS (extracted from lib/calculations.ts)
+  // ============================================================
+
+  const DEFAULTS = {
+    coast: { currentAge: 35, retirementAge: 65, annualSpending: 50000, currentAssets: 0, monthlyContribution: 1000, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04 },
+    barista: { currentAge: 30, retirementAge: 65, annualSpending: 40000, currentAssets: 50000, partTimeIncome: 25000, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04 },
+    fat: { currentAge: 35, retirementAge: 65, annualSpending: 60000, currentAssets: 250000, monthlyContribution: 2000, lifestyleMultiplier: 1.5, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04 },
+    lean: { currentAge: 30, retirementAge: 65, annualSpending: 30000, currentAssets: 50000, monthlyContribution: 1500, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04 },
+  };
+
+  function formatCurrency(n) {
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(n);
+  }
+
+  // --- Coast FIRE ---
+  function calcCoastFIRE(p) {
+    const years = Math.max(0, p.retirementAge - p.currentAge);
+    const realReturn = p.investmentReturn - p.inflationRate;
+    const fireNumber = p.annualSpending / p.safeWithdrawalRate;
+    const coastNumber = years > 0 && realReturn > 0
+      ? fireNumber / Math.pow(1 + realReturn, years)
+      : fireNumber;
+
+    const hasReachedFIRE = p.currentAssets >= fireNumber;
+    const hasReachedCoast = p.currentAssets >= coastNumber;
+
+    let status = 'not-started';
+    if (hasReachedFIRE) status = 'fire';
+    else if (hasReachedCoast) status = 'coasted';
+    else if (p.currentAssets > 0) status = 'on-track';
+
+    const coastProgress = Math.min(100, (p.currentAssets / coastNumber) * 100);
+    const fireProgress = Math.min(100, (p.currentAssets / fireNumber) * 100);
+
+    // Projected assets at retirement (with monthly contributions)
+    const annualContrib = p.monthlyContribution * 12;
+    const EPS = 1e-10;
+    let projected;
+    if (Math.abs(realReturn) < EPS) {
+      projected = p.currentAssets + annualContrib * years;
+    } else {
+      projected = p.currentAssets * Math.pow(1 + realReturn, years)
+        + annualContrib * ((Math.pow(1 + realReturn, years) - 1) / realReturn);
+    }
+
+    // Years to Coast FIRE
+    let yearsToCoast = null;
+    if (p.currentAssets >= coastNumber) {
+      yearsToCoast = 0;
+    } else if (realReturn > 0) {
+      for (let y = 1; y <= years; y++) {
+        let futureAssets;
+        if (Math.abs(realReturn) < EPS) {
+          futureAssets = p.currentAssets + annualContrib * y;
+        } else {
+          futureAssets = p.currentAssets * Math.pow(1 + realReturn, y)
+            + annualContrib * ((Math.pow(1 + realReturn, y) - 1) / realReturn);
+        }
+        if (futureAssets >= coastNumber) { yearsToCoast = y; break; }
+      }
+    }
+
+    return { fireNumber, coastNumber, status, coastProgress, fireProgress, projected, yearsToCoast, years, isOnTrack: projected >= fireNumber };
+  }
+
+  // --- Barista FIRE ---
+  function calcBaristaFIRE(p) {
+    const years = Math.max(0, p.retirementAge - p.currentAge);
+    const realReturn = p.investmentReturn - p.inflationRate;
+    const fireNumber = p.annualSpending / p.safeWithdrawalRate;
+
+    const incomeCoverage = p.annualSpending === 0
+      ? (p.partTimeIncome > 0 ? 100 : 0)
+      : Math.min(100, (p.partTimeIncome / p.annualSpending) * 100);
+    const incomeGap = Math.max(0, p.annualSpending - p.partTimeIncome);
+
+    // Future value of current assets
+    const futureAssets = p.currentAssets * Math.pow(1 + realReturn, years);
+
+    // Annual savings from part-time income
+    const annualSavings = p.partTimeIncome - p.annualSpending;
+    const EPS = 1e-10;
+    let futureIncomeSavings = 0;
+    if (annualSavings > 0) {
+      futureIncomeSavings = Math.abs(realReturn) < EPS
+        ? annualSavings * years
+        : annualSavings * ((Math.pow(1 + realReturn, years) - 1) / realReturn);
+    } else if (annualSavings < 0) {
+      futureIncomeSavings = annualSavings * years;
+    }
+
+    const retirementAssets = futureAssets + futureIncomeSavings;
+    const hasReachedFIRE = retirementAssets >= fireNumber;
+    const hasReachedBarista = incomeCoverage >= 100 && p.currentAssets > 0;
+
+    let status = 'not-started';
+    if (hasReachedFIRE) status = 'fire';
+    else if (hasReachedBarista) status = 'barista';
+    else if (incomeCoverage >= 80) status = 'on-track';
+
+    const baristaProgress = fireNumber > 0 ? Math.min(100, Math.max(0, (retirementAssets / fireNumber) * 100)) : 0;
+    const fireProgress = fireNumber > 0 ? Math.min(100, Math.max(0, (p.currentAssets / fireNumber) * 100)) : 0;
+
+    return { fireNumber, incomeCoverage, incomeGap, status, baristaProgress, fireProgress, retirementAssets, years };
+  }
+
+  // --- Fat FIRE ---
+  const FIRE_LEVELS = [
+    { key: 'lean', name: 'Lean FIRE', mult: 0.75, desc: 'Frugal living' },
+    { key: 'standard', name: 'Standard FIRE', mult: 1.0, desc: 'Comfortable' },
+    { key: 'fat', name: 'Fat FIRE', mult: 1.5, desc: 'Enhanced lifestyle' },
+    { key: 'luxury', name: 'Luxury FIRE', mult: 2.0, desc: 'Premium lifestyle' },
+  ];
+
+  function calcFatFIRE(p) {
+    const years = Math.max(0, p.retirementAge - p.currentAge);
+    const realReturn = p.investmentReturn - p.inflationRate;
+
+    const levels = FIRE_LEVELS.map(l => {
+      const spending = p.annualSpending * l.mult;
+      const num = spending / p.safeWithdrawalRate;
+      return { ...l, spending, fireNumber: num, progress: Math.min(100, (p.currentAssets / num) * 100), reached: p.currentAssets >= num };
+    });
+
+    const annualContrib = p.monthlyContribution * 12;
+    const EPS = 1e-10;
+    let projected;
+    if (Math.abs(realReturn) < EPS) {
+      projected = p.currentAssets + annualContrib * years;
+    } else {
+      projected = p.currentAssets * Math.pow(1 + realReturn, years)
+        + annualContrib * ((Math.pow(1 + realReturn, years) - 1) / realReturn);
+    }
+    const projectedIncome = projected * p.safeWithdrawalRate;
+
+    // Selected target based on multiplier
+    const target = levels.find(l => l.mult === p.lifestyleMultiplier) || levels[2];
+    const targetProgress = Math.min(100, (p.currentAssets / target.fireNumber) * 100);
+
+    return { levels, projected, projectedIncome, target, targetProgress, years };
+  }
+
+  // --- Lean FIRE ---
+  function calcLeanFIRE(p) {
+    const years = Math.max(0, p.retirementAge - p.currentAge);
+    const realReturn = p.investmentReturn - p.inflationRate;
+    const leanSpending = p.annualSpending * 0.75;
+    const leanFireNumber = leanSpending / p.safeWithdrawalRate;
+    const standardFireNumber = p.annualSpending / p.safeWithdrawalRate;
+
+    const hasReachedLean = p.currentAssets >= leanFireNumber;
+    const hasReachedFIRE = p.currentAssets >= standardFireNumber;
+
+    let status = 'not-started';
+    if (hasReachedFIRE) status = 'fire';
+    else if (hasReachedLean) status = 'lean';
+    else if (p.currentAssets > 0) status = 'on-track';
+
+    const leanProgress = Math.min(100, (p.currentAssets / leanFireNumber) * 100);
+    const fireProgress = Math.min(100, (p.currentAssets / standardFireNumber) * 100);
+
+    const annualContrib = p.monthlyContribution * 12;
+    const EPS = 1e-10;
+    let projected;
+    if (Math.abs(realReturn) < EPS) {
+      projected = p.currentAssets + annualContrib * years;
+    } else {
+      projected = p.currentAssets * Math.pow(1 + realReturn, years)
+        + annualContrib * ((Math.pow(1 + realReturn, years) - 1) / realReturn);
+    }
+    const projectedIncome = projected * p.safeWithdrawalRate;
+
+    return { leanFireNumber, standardFireNumber, leanSpending, status, leanProgress, fireProgress, projected, projectedIncome, years };
+  }
+
+  // ============================================================
+  // UI Controller
+  // ============================================================
+
+  let currentType = 'coast';
+
+  const $ = id => document.getElementById(id);
+
+  function getInputs() {
+    return {
+      currentAge: parseFloat($('currentAge').value) || DEFAULTS[currentType].currentAge,
+      retirementAge: parseFloat($('retirementAge').value) || DEFAULTS[currentType].retirementAge,
+      annualSpending: parseFloat($('annualSpending').value) || DEFAULTS[currentType].annualSpending,
+      currentAssets: parseFloat($('currentAssets').value) || 0,
+      monthlyContribution: parseFloat($('monthlyContribution').value) || 0,
+      partTimeIncome: parseFloat($('partTimeIncome').value) || 0,
+      lifestyleMultiplier: parseFloat($('lifestyleMultiplier').value) || 1.5,
+      investmentReturn: (parseFloat($('investmentReturn').value) || 10) / 100,
+      inflationRate: (parseFloat($('inflationRate').value) || 3) / 100,
+      safeWithdrawalRate: (parseFloat($('safeWithdrawalRate').value) || 4) / 100,
+    };
+  }
+
+  const STATUS_LABELS = {
+    'fire': 'You\'ve reached FIRE!',
+    'coasted': 'You\'ve reached Coast FIRE!',
+    'barista': 'You\'ve reached Barista FIRE!',
+    'lean': 'You\'ve reached Lean FIRE!',
+    'on-track': 'On track',
+    'not-started': 'Not started yet',
+  };
+
+  function renderResults() {
+    const p = getInputs();
+    const container = $('resultsContainer');
+    let html = '';
+
+    if (currentType === 'coast') {
+      const r = calcCoastFIRE(p);
+      html = `
+        <div class="result-item">
+          <div class="result-label">Your FIRE Number</div>
+          <div class="result-value blue">${formatCurrency(r.fireNumber)}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Your Coast FIRE Number</div>
+          <div class="result-value">${formatCurrency(r.coastNumber)}</div>
+          <div class="result-label" style="margin-top:4px">The amount needed today for compound interest to do the rest</div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="label">Coast FIRE Progress</span>
+            <span class="pct">${r.coastProgress.toFixed(1)}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${r.coastProgress >= 100 ? 'green' : 'blue'}" style="width:${Math.min(100, r.coastProgress)}%"></div>
+          </div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="label">Full FIRE Progress</span>
+            <span class="pct">${r.fireProgress.toFixed(1)}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${r.fireProgress >= 100 ? 'green' : 'amber'}" style="width:${Math.min(100, r.fireProgress)}%"></div>
+          </div>
+        </div>
+
+        <div class="result-item">
+          <div class="result-label">Projected Retirement Assets</div>
+          <div class="result-value ${r.isOnTrack ? 'green' : ''}">${formatCurrency(r.projected)}</div>
+          <div class="result-label" style="margin-top:4px">${r.isOnTrack ? 'You\'re on track for FIRE!' : 'Not yet on track for full FIRE'}</div>
+        </div>
+
+        ${r.yearsToCoast !== null ? `
+        <div class="result-item">
+          <div class="result-label">Years to Reach Coast FIRE</div>
+          <div class="result-value ${r.yearsToCoast === 0 ? 'green' : 'blue'}">${r.yearsToCoast === 0 ? 'Already reached!' : r.yearsToCoast + ' years'}</div>
+        </div>` : ''}
+
+        <div class="status-badge ${r.status}">${STATUS_LABELS[r.status]}</div>
+      `;
+    }
+
+    else if (currentType === 'barista') {
+      const r = calcBaristaFIRE(p);
+      html = `
+        <div class="result-item">
+          <div class="result-label">Your FIRE Number</div>
+          <div class="result-value blue">${formatCurrency(r.fireNumber)}</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Income Coverage</div>
+          <div class="result-value ${r.incomeCoverage >= 100 ? 'green' : 'blue'}">${r.incomeCoverage.toFixed(1)}%</div>
+          <div class="result-label" style="margin-top:4px">${r.incomeCoverage >= 100 ? 'Part-time income fully covers expenses' : 'Annual income gap: ' + formatCurrency(r.incomeGap)}</div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="label">Barista FIRE Progress</span>
+            <span class="pct">${r.baristaProgress.toFixed(1)}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${r.baristaProgress >= 100 ? 'green' : 'blue'}" style="width:${Math.min(100, r.baristaProgress)}%"></div>
+          </div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="label">Full FIRE Progress</span>
+            <span class="pct">${r.fireProgress.toFixed(1)}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${r.fireProgress >= 100 ? 'green' : 'amber'}" style="width:${Math.min(100, r.fireProgress)}%"></div>
+          </div>
+        </div>
+
+        <div class="result-item">
+          <div class="result-label">Projected Retirement Assets</div>
+          <div class="result-value">${formatCurrency(r.retirementAssets)}</div>
+        </div>
+
+        <div class="status-badge ${r.status}">${STATUS_LABELS[r.status]}</div>
+      `;
+    }
+
+    else if (currentType === 'fat') {
+      const r = calcFatFIRE(p);
+      html = `
+        <div class="result-item">
+          <div class="result-label">Your Target (${r.target.name})</div>
+          <div class="result-value blue">${formatCurrency(r.target.fireNumber)}</div>
+        </div>
+
+        <div class="fire-levels">
+          ${r.levels.map(l => `
+            <div class="fire-level ${l.reached ? 'reached' : ''}">
+              <div>
+                <span class="level-name">${l.name}</span>
+                <span style="margin-left:8px;font-size:0.8rem;color:var(--text-muted)">${l.desc}</span>
+              </div>
+              <span class="level-amount">${formatCurrency(l.fireNumber)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="label">Target Progress (${r.target.name})</span>
+            <span class="pct">${r.targetProgress.toFixed(1)}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${r.targetProgress >= 100 ? 'green' : 'blue'}" style="width:${Math.min(100, r.targetProgress)}%"></div>
+          </div>
+        </div>
+
+        <div class="result-item">
+          <div class="result-label">Projected Retirement Assets</div>
+          <div class="result-value">${formatCurrency(r.projected)}</div>
+          <div class="result-label" style="margin-top:4px">Estimated retirement income: ${formatCurrency(r.projectedIncome)}/year</div>
+        </div>
+      `;
+    }
+
+    else if (currentType === 'lean') {
+      const r = calcLeanFIRE(p);
+      html = `
+        <div class="result-item">
+          <div class="result-label">Lean FIRE Number (75% spending)</div>
+          <div class="result-value blue">${formatCurrency(r.leanFireNumber)}</div>
+          <div class="result-label" style="margin-top:4px">Based on ${formatCurrency(r.leanSpending)}/year spending</div>
+        </div>
+        <div class="result-item">
+          <div class="result-label">Standard FIRE Number</div>
+          <div class="result-value">${formatCurrency(r.standardFireNumber)}</div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="label">Lean FIRE Progress</span>
+            <span class="pct">${r.leanProgress.toFixed(1)}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${r.leanProgress >= 100 ? 'green' : 'blue'}" style="width:${Math.min(100, r.leanProgress)}%"></div>
+          </div>
+        </div>
+
+        <div class="progress-container">
+          <div class="progress-header">
+            <span class="label">Standard FIRE Progress</span>
+            <span class="pct">${r.fireProgress.toFixed(1)}%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill ${r.fireProgress >= 100 ? 'green' : 'amber'}" style="width:${Math.min(100, r.fireProgress)}%"></div>
+          </div>
+        </div>
+
+        <div class="result-item">
+          <div class="result-label">Projected Retirement Income</div>
+          <div class="result-value">${formatCurrency(r.projectedIncome)}/year</div>
+        </div>
+
+        <div class="status-badge ${r.status}">${STATUS_LABELS[r.status]}</div>
+      `;
+    }
+
+    container.innerHTML = html;
+  }
+
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentType = btn.dataset.type;
+      updateUI();
+    });
+  });
+
+  const TYPE_DESCS = {
+    coast: 'Coast FIRE is the point where your investments will grow to your full FIRE target through compound interest alone — no further contributions needed.',
+    barista: 'Barista FIRE means working part-time to cover living expenses while your investments continue to grow for full retirement.',
+    fat: 'Fat FIRE targets a higher lifestyle in retirement. Compare all four FIRE levels and see where you stand.',
+    lean: 'Lean FIRE means retiring on a frugal budget (75% of standard spending), requiring less savings to reach financial independence.',
+  };
+
+  const TYPE_TITLES = {
+    coast: 'Coast FIRE Inputs',
+    barista: 'Barista FIRE Inputs',
+    fat: 'Fat FIRE Inputs',
+    lean: 'Lean FIRE Inputs',
+  };
+
+  function updateUI() {
+    $('inputTitle').textContent = TYPE_TITLES[currentType];
+    $('typeDesc').textContent = TYPE_DESCS[currentType];
+
+    // Show/hide fields
+    const isCoastOrLean = currentType === 'coast' || currentType === 'lean';
+    $('monthlyGroup').style.display = (isCoastOrLean || currentType === 'fat') ? 'block' : 'none';
+    $('partTimeGroup').style.display = currentType === 'barista' ? 'block' : 'none';
+    $('lifestyleGroup').style.display = currentType === 'fat' ? 'block' : 'none';
+
+    // Apply type defaults
+    const d = DEFAULTS[currentType];
+    $('currentAge').value = d.currentAge;
+    $('retirementAge').value = d.retirementAge;
+    $('annualSpending').value = d.annualSpending;
+    $('currentAssets').value = d.currentAssets;
+    if (d.monthlyContribution !== undefined) $('monthlyContribution').value = d.monthlyContribution;
+    if (d.partTimeIncome !== undefined) $('partTimeIncome').value = d.partTimeIncome;
+    if (d.lifestyleMultiplier !== undefined) {
+      $('lifestyleMultiplier').value = d.lifestyleMultiplier;
+      $('lifestyleVal').textContent = d.lifestyleMultiplier + 'x';
+    }
+
+    renderResults();
+  }
+
+  // Advanced toggle
+  $('advancedToggle').addEventListener('click', () => {
+    const toggle = $('advancedToggle');
+    const section = $('advancedSection');
+    toggle.classList.toggle('open');
+    section.classList.toggle('open');
+  });
+
+  // Lifestyle multiplier display
+  $('lifestyleMultiplier').addEventListener('input', (e) => {
+    $('lifestyleVal').textContent = parseFloat(e.target.value) + 'x';
+  });
+
+  // Recalculate on any input change
+  document.querySelectorAll('input[type="number"], input[type="range"]').forEach(input => {
+    input.addEventListener('input', renderResults);
+  });
+
+  // Initial render
+  renderResults();
+  </script>
+</body>
+</html>
