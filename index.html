@@ -379,6 +379,10 @@
             <label>Safe Withdrawal Rate <span class="hint">(%)</span></label>
             <input type="number" id="safeWithdrawalRate" value="4" min="1" max="10" step="0.5">
           </div>
+          <div class="form-group">
+            <label>Investment Fees <span class="hint">(%)</span></label>
+            <input type="number" id="investmentFees" value="0" min="0" max="3" step="0.01">
+          </div>
         </div>
       </div>
 
@@ -412,10 +416,10 @@
   // ============================================================
 
   const DEFAULTS = {
-    coast: { currentAge: 35, retirementAge: 65, annualSpending: 50000, currentAssets: 0, monthlyContribution: 1000, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04 },
-    barista: { currentAge: 30, retirementAge: 65, annualSpending: 40000, currentAssets: 50000, partTimeIncome: 25000, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04 },
-    fat: { currentAge: 35, retirementAge: 65, annualSpending: 60000, currentAssets: 250000, monthlyContribution: 2000, lifestyleMultiplier: 1.5, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04 },
-    lean: { currentAge: 30, retirementAge: 65, annualSpending: 30000, currentAssets: 50000, monthlyContribution: 1500, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04 },
+    coast: { currentAge: 35, retirementAge: 65, annualSpending: 50000, currentAssets: 0, monthlyContribution: 1000, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04, investmentFees: 0 },
+    barista: { currentAge: 30, retirementAge: 65, annualSpending: 40000, currentAssets: 50000, partTimeIncome: 25000, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04, investmentFees: 0 },
+    fat: { currentAge: 35, retirementAge: 65, annualSpending: 60000, currentAssets: 250000, monthlyContribution: 2000, lifestyleMultiplier: 1.5, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04, investmentFees: 0 },
+    lean: { currentAge: 30, retirementAge: 65, annualSpending: 30000, currentAssets: 50000, monthlyContribution: 1500, investmentReturn: 0.10, inflationRate: 0.03, safeWithdrawalRate: 0.04, investmentFees: 0 },
   };
 
   function formatCurrency(n) {
@@ -425,7 +429,7 @@
   // --- Coast FIRE ---
   function calcCoastFIRE(p) {
     const years = Math.max(0, p.retirementAge - p.currentAge);
-    const realReturn = p.investmentReturn - p.inflationRate;
+    const realReturn = p.investmentReturn - p.inflationRate - (p.investmentFees || 0);
     const fireNumber = p.annualSpending / p.safeWithdrawalRate;
     const coastNumber = years > 0 && realReturn > 0
       ? fireNumber / Math.pow(1 + realReturn, years)
@@ -476,7 +480,7 @@
   // --- Barista FIRE ---
   function calcBaristaFIRE(p) {
     const years = Math.max(0, p.retirementAge - p.currentAge);
-    const realReturn = p.investmentReturn - p.inflationRate;
+    const realReturn = p.investmentReturn - p.inflationRate - (p.investmentFees || 0);
     const fireNumber = p.annualSpending / p.safeWithdrawalRate;
 
     const incomeCoverage = p.annualSpending === 0
@@ -524,7 +528,7 @@
 
   function calcFatFIRE(p) {
     const years = Math.max(0, p.retirementAge - p.currentAge);
-    const realReturn = p.investmentReturn - p.inflationRate;
+    const realReturn = p.investmentReturn - p.inflationRate - (p.investmentFees || 0);
 
     const levels = FIRE_LEVELS.map(l => {
       const spending = p.annualSpending * l.mult;
@@ -553,7 +557,7 @@
   // --- Lean FIRE ---
   function calcLeanFIRE(p) {
     const years = Math.max(0, p.retirementAge - p.currentAge);
-    const realReturn = p.investmentReturn - p.inflationRate;
+    const realReturn = p.investmentReturn - p.inflationRate - (p.investmentFees || 0);
     const leanSpending = p.annualSpending * 0.75;
     const leanFireNumber = leanSpending / p.safeWithdrawalRate;
     const standardFireNumber = p.annualSpending / p.safeWithdrawalRate;
@@ -603,6 +607,7 @@
       investmentReturn: (parseFloat($('investmentReturn').value) || 10) / 100,
       inflationRate: (parseFloat($('inflationRate').value) || 3) / 100,
       safeWithdrawalRate: (parseFloat($('safeWithdrawalRate').value) || 4) / 100,
+      investmentFees: (parseFloat($('investmentFees').value) || 0) / 100,
     };
   }
 
